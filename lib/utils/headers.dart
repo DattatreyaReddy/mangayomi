@@ -1,18 +1,31 @@
-Map<String, String> headers(String source) {
-  return source == 'mangakawaii'
-      ? {
-          'Referer': 'https://www.mangakawaii.io/',
-          'User-Agent':
-              'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/8\$userAgentRandomizer1.0.4\$userAgentRandomizer3.1\$userAgentRandomizer2 Safari/537.36',
-          'Accept-Language': 'fr'
-        }
-      : source == 'mangahere'
-          ? {"Referer": "https://www.mangahere.cc/", "Cookie": "isAdult=1"}
-          : source == 'comick'
-              ? {
-                  'Referer': 'https://comick.app/',
-                  'User-Agent':
-                      'Tachiyomi Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/8\\\$userAgentRandomizer1.0.4\\\$userAgentRandomizer3.1\\\$userAgentRandomizer2 Safari/537.36'
-                }
-              : {};
+import 'dart:convert';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mangayomi/eval/javascript/http.dart';
+import 'package:mangayomi/eval/lib.dart';
+import 'package:mangayomi/services/http/m_client.dart';
+import 'package:mangayomi/utils/utils.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'headers.g.dart';
+
+@riverpod
+Map<String, String> headers(Ref ref,
+    {required String source, required String lang}) {
+  final mSource = getSource(lang, source);
+
+  Map<String, String> headers = {};
+
+  if (mSource != null) {
+    final fromSource = mSource.headers;
+
+    if (fromSource != null && fromSource.isNotEmpty) {
+      headers.addAll((jsonDecode(fromSource) as Map).toMapStringString!);
+    }
+
+    headers.addAll(getExtensionService(mSource).getHeaders());
+    headers.addAll(MClient.getCookiesPref(mSource.baseUrl!));
+  }
+
+  return headers;
 }

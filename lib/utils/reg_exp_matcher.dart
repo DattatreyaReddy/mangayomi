@@ -5,6 +5,13 @@ String regHrefMatcher(String input) {
   return firstMatch!;
 }
 
+String regDataSrcMatcher(String input) {
+  RegExp exp = RegExp(r'data-src="([^"]+)"');
+  Iterable<Match> matches = exp.allMatches(input);
+  String? firstMatch = matches.first.group(1);
+  return firstMatch!;
+}
+
 String regSrcMatcher(String input) {
   RegExp exp = RegExp(r'src="([^"]+)"');
   Iterable<Match> matches = exp.allMatches(input);
@@ -12,13 +19,28 @@ String regSrcMatcher(String input) {
   return firstMatch!;
 }
 
-String padIndex(int index) {
-  String idx = index.toString();
+String regImgMatcher(String input) {
+  RegExp exp = RegExp(r'img="([^"]+)"');
+  Iterable<Match> matches = exp.allMatches(input);
+  String? firstMatch = matches.first.group(1);
+  return firstMatch!;
+}
 
-  if (idx.length == 1) {
-    return '00$idx';
-  } else if (idx.length == 2) {
-    return '0$idx';
+String regCustomMatcher(
+  String input,
+  String source,
+  int group,
+) {
+  try {
+    RegExp exp = RegExp(source);
+    Iterable<Match> matches = exp.allMatches(input);
+    String? firstMatch = matches.first.group(group);
+    return firstMatch!;
+  } catch (_) {
+    return input;
   }
-  return idx;
+}
+
+String padIndex(int index) {
+  return index.toString().padLeft(3, "0");
 }
